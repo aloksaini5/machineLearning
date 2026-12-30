@@ -5,8 +5,11 @@ served with FastAPI, tested with pytest, linted with flake8, checked by GitHub A
 deployed to Render automatically once those checks pass.
 
 - **Repository platform:** GitHub
-- **Repository URL:** `https://github.com/<your-github-username>/nd0821-c3-starter-code` <!-- TODO: replace -->
-- **Live API:** `https://<your-app>.onrender.com` <!-- TODO: replace -->
+- **Repository URL:** https://github.com/aloksaini5/machineLearning
+- **CI runs (GitHub Actions):** https://github.com/aloksaini5/machineLearning/actions/workflows/ci.yml
+- **Live API (Render):** https://census-income-api-8k0m.onrender.com (docs: https://census-income-api-8k0m.onrender.com/docs)
+
+The free Render instance sleeps when idle, so the first request can take up to a minute.
 
 ## Project structure
 
@@ -89,11 +92,18 @@ python sanitycheck.py                   # enter: tests/test_api.py
 - **CD:** Render deploys the `main` branch with **Auto-Deploy: After CI Checks Pass** (`autoDeployTrigger:
   checksPass` in `render.yaml`), so only code that passed flake8 and pytest is deployed. No credentials are
   stored in the repository.
+- **Protected branch:** `main` has branch protection that requires the **test** status check to pass.
 
-Query the deployed API:
+Query the deployed API (defaults to the live Render URL):
 
 ```bash
-python live_post.py https://<your-app>.onrender.com
+python live_post.py
+```
+
+```
+POST https://census-income-api-8k0m.onrender.com/predict
+Status code: 200
+Inference result: {'prediction': '>50K'}
 ```
 
 ## Screenshots

@@ -2,16 +2,17 @@
 
 Usage (from the project root):
 
-    python live_post.py https://<your-app>.onrender.com
+    python live_post.py [base-url]
 
-or set the API_URL environment variable instead of passing the URL.
+The base URL defaults to the deployed Render app. Pass another URL, or set the
+API_URL environment variable, to query a different deployment.
 """
 import os
 import sys
 
 import requests
 
-DEFAULT_URL = "https://<your-app>.onrender.com"
+DEFAULT_URL = "https://census-income-api-8k0m.onrender.com"
 
 SAMPLE = {
     "age": 52,
