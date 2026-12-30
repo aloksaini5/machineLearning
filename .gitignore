@@ -121,8 +121,9 @@ dmypy.json
 
 # Data files (but keep small sample data)
 *.csv
-# Keep the sample census dataset.
+# Keep the sample census dataset and its cleaned copy.
 !data/census.csv
+!data/census_clean.csv
 
 # Large data directories
 data/large/

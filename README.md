@@ -1,60 +1,103 @@
-Working in a command line environment is recommended for ease of use with git and dvc. If on Windows, WSL1 or 2 is recommended.
+# Census Income Prediction API
 
-The repository root is the project root. Run installation, tests, DVC, and deployment commands from here. `requirements.txt`, `setup.py`, `main.py`, `sanitycheck.py`, and `data/census.csv` are at the root. `starter/` contains the Python package; for example, import `process_data` with `from starter.ml.data import process_data`.
+A random forest that predicts whether a person earns more than $50K a year from US census data. It is
+served with FastAPI, tested with pytest, linted with flake8, checked by GitHub Actions on every push, and
+deployed to Render automatically once those checks pass.
 
-The training script and API are exercises to complete. Once implemented, run the training script with `python -m starter.train_model` and serve the API from the root with `uvicorn main:app`. Run the rubric helper from the root with `python sanitycheck.py tests` after writing API tests.
+- **Repository platform:** GitHub
+- **Repository URL:** `https://github.com/<your-github-username>/nd0821-c3-starter-code` <!-- TODO: replace -->
+- **Live API:** `https://<your-app>.onrender.com` <!-- TODO: replace -->
 
-# Environment Set up
-* **Option 1: Using pip and venv (Recommended)**
-    * Ensure you have Python 3.13 installed
-    * Create virtual environment: `python3.13 -m venv .venv`
-    * Activate environment: `source .venv/bin/activate` (On Windows: `.venv\Scripts\activate`)
-    * From the repository root, install dependencies: `pip install -r requirements.txt`
-    * Install the local package: `pip install -e .`
+## Project structure
 
-* **Option 2: Using conda**
-    * Download and install conda if you don't have it already.
-    * conda create -n [envname] "python=3.13" scikit-learn pandas numpy pytest jupyter jupyterlab fastapi uvicorn pydantic httpx matplotlib seaborn -c conda-forge
-    * Install git either through conda ("conda install git") or through your CLI, e.g. sudo apt-get git.
-    * From the repository root, install the local package: `pip install -e .`
+```
+.
+├── main.py                     # FastAPI app: GET / and POST /predict
+├── live_post.py                # POSTs one record to the live API, prints result + status code
+├── sanitycheck.py              # Udacity helper that checks the API tests
+├── model_card.md               # Model card
+├── slice_output.txt            # Test metrics for every value of every categorical feature
+├── render.yaml                 # Render service definition (deploys after CI passes)
+├── .github/workflows/ci.yml    # GitHub Actions: flake8 + pytest on Python 3.12
+├── data/
+│   ├── census.csv              # Raw data (UCI Adult / Census Income)
+│   └── census_clean.csv        # Same data with the stray spaces removed
+├── model/                      # model.pkl, encoder.pkl, lb.pkl (trained artifacts)
+├── screenshots/                # Rubric screenshots
+├── starter/
+│   ├── clean_data.py           # Removes the spaces from census.csv
+│   ├── train_model.py          # Trains, evaluates and saves the model, writes slice_output.txt
+│   └── ml/
+│       ├── data.py             # process_data: one-hot encoding + label binarizing
+│       └── model.py            # train / inference / metrics / save / load / slice metrics
+└── tests/
+    ├── test_model.py           # 7 unit tests for the data and model code
+    └── test_api.py             # 4 API tests (GET, POST >50K, POST <=50K, invalid body)
+```
 
-## Repositories
-* Create a directory for the project and initialize git.
-    * As you work on the code, continually commit changes. Trained models you want to use in production must be committed to the repository you submit.
-* Connect your local Git repository to GitHub or Azure Repos, following the corresponding course workflow.
-* Set up GitHub Actions or Azure Pipelines on your repository. You can use one of the pre-made GitHub Actions if at a minimum it runs pytest and flake8 on push and requires both to pass without error.
-    * Make sure you configure CI to use Python 3.13 (same version as development).
-    * Note: Add flake8 to requirements.txt if you want to use it for linting: `pip install flake8`
+## Setup
 
-# Data
-* Use `data/census.csv`. DVC is optional; follow the course workflow you selected.
-* This data is messy, try to open it in pandas and see what you get.
-* To clean it, use your favorite text editor to remove all spaces.
+Python 3.12 is used for development, CI and deployment. Run everything from the repository root.
 
-# Model
-* Using the starter code, write a machine learning model that trains on the clean data and saves the model. Complete any function that has been started.
-* Include the final trained model and all fitted preprocessing artifacts needed for inference (such as the encoder and label binarizer) in the submitted repository/files, whether saved as `.pkl`, `.joblib`, or another format. Verify that a fresh clone or extracted submission can load them and run inference without retraining.
-* If a required artifact is ignored, add only that file with `git add -f path/to/artifact.pkl` (using its actual path). Review the staged files before committing and pushing.
-* Write unit tests for at least 3 functions in the model code.
-* Write a function that outputs the performance of the model on slices of the data.
-    * Suggestion: for simplicity, the function can just output the performance on slices of just the categorical features.
-* Write a model card using the provided template.
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+pip install -e .
+```
 
-# API Creation
-*  Create a RESTful API using FastAPI this must implement:
-    * GET on the root giving a welcome message.
-    * POST that does model inference.
-    * Type hinting must be used.
-    * Use a Pydantic model to ingest the body from POST. This model should contain an example.
-   	 * Hint: the data has names with hyphens and Python does not allow those as variable names. Do not modify the column names in the csv and instead use the functionality of FastAPI/Pydantic/etc to deal with this.
-* Write 3 unit tests to test the API (one for the GET and two for POST, one that tests each prediction).
+## Data, training and slices
 
-# API Deployment
-* Use Render, Heroku, or another cloud application platform that meets the rubric. Heroku no longer offers its former free tier; check your provider's pricing.
-* Use the repository root as the deployment root; it contains `requirements.txt` and `main.py`.
-* Deploy only tested code from the protected `main` or `master` branch, after both `pytest` and `flake8` pass. Use the same Python version as development.
-    * **GitHub:** use a provider integration or GitHub Actions workflow with automatic deployment gated on successful CI.
-    * **Azure DevOps:** use an `azure-pipelines.yml` deployment stage that depends on successful CI and runs only for the protected `main` branch. Keep Azure Repos as the source repository.
-* Store deployment credentials in authorized secrets, never in project files or pipeline YAML. Follow the course's GitHub to Azure DevOps Translation Guide for platform-specific setup.
-* Account for local and hosted path differences, and run tests and lint locally before pushing.
-* Write a script using `requests` to POST to the deployed API and print the prediction and HTTP status code. Include the rubric's required deployment and live-request screenshots.
+```bash
+python -m starter.clean_data       # data/census.csv -> data/census_clean.csv (spaces removed)
+python -m starter.train_model      # trains, prints test metrics, saves model/, writes slice_output.txt
+```
+
+The training script splits the data 80/20 (stratified by `salary`), fits a `RandomForestClassifier`, and
+saves `model/model.pkl`, `model/encoder.pkl` and `model/lb.pkl`. Test set performance: precision 0.8009,
+recall 0.5874, F1 0.6777. See [model_card.md](model_card.md) for details.
+
+`.gitignore` excludes `*.pkl` on purpose, so commit the three artifacts explicitly:
+
+```bash
+git add -f model/model.pkl model/encoder.pkl model/lb.pkl
+```
+
+## API
+
+```bash
+uvicorn main:app --reload
+```
+
+- `GET /` returns `{"message": "Welcome to the Census Income Prediction API!"}`.
+- `POST /predict` takes one census record and returns `{"prediction": ">50K"}` or `{"prediction": "<=50K"}`.
+  The request body uses the dataset's original column names (`education-num`, `marital-status`, ...),
+  mapped to Python names with Pydantic field aliases. Example values appear in the docs at `/docs`.
+
+## Tests and lint
+
+```bash
+pytest -v                               # 11 tests
+flake8 .
+python sanitycheck.py                   # enter: tests/test_api.py
+```
+
+## CI/CD
+
+- **CI:** `.github/workflows/ci.yml` runs flake8 and pytest on Python 3.12 for every push and pull request
+  to `main`/`master`.
+- **CD:** Render deploys the `main` branch with **Auto-Deploy: After CI Checks Pass** (`autoDeployTrigger:
+  checksPass` in `render.yaml`), so only code that passed flake8 and pytest is deployed. No credentials are
+  stored in the repository.
+
+Query the deployed API:
+
+```bash
+python live_post.py https://<your-app>.onrender.com
+```
+
+## Screenshots
+
+`screenshots/` holds `continuous_integration.png`, `example.png`, `continuous_deployment.png`,
+`live_get.png` and `live_post.png`. `.gitignore` excludes images there, so add each one explicitly with
+`git add -f screenshots/<name>.png`.
